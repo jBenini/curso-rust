@@ -1,0 +1,8 @@
+[package]
+name = "gui_eframe_tarefas"
+version = "0.1.0"
+edition = "2021"
+
+# Dependência única para criar janelas gráficas nativas com egui!
+[dependencies]
+eframe = "0.31"

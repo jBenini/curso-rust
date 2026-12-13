@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Academia Rust — Do Zero Absoluto à Maestria</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg-app: #0d1117;
+    --bg-panel: #161b22;
+    --bg-elevated: #1f2630;
+    --bg-editor: #0b0f14;
+    --bg-hover: #262f3d;
+    --border: #30363d;
+    --text-main: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #f74c00;
+    --accent-hover: #ff631f;
+    --accent-soft: rgba(247, 76, 0, 0.16);
+    --green: #2ea043;
+    --green-soft: rgba(46, 160, 67, 0.16);
+    --blue: #58a6ff;
+    --blue-soft: rgba(88, 166, 255, 0.14);
+    --yellow: #d29922;
+    --yellow-soft: rgba(210, 153, 34, 0.16);
+    --red: #f85149;
+    --red-soft: rgba(248, 81, 73, 0.15);
+    --purple: #bc8cff;
+    --code-bg: #11161d;
+    --shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+
+  :root[data-theme="light"] {
+    --bg-app: #f4f6f8;
+    --bg-panel: #ffffff;
+    --bg-elevated: #eef2f6;
+    --bg-editor: #1e222a;
+    --bg-hover: #e5eaf0;
+    --border: #d0d7de;
+    --text-main: #1f2328;
+    --text-muted: #57606a;
+    --accent: #d94100;
+    --accent-hover: #b83700;
+    --accent-soft: rgba(217, 65, 0, 0.12);
+    --green: #1a7f37;
+    --green-soft: rgba(26, 127, 55, 0.12);
+    --blue: #0969da;
+    --blue-soft: rgba(9, 105, 218, 0.1);
+    --yellow: #9a6700;
+    --yellow-soft: rgba(154, 103, 0, 0.13);
+    --red: #cf222e;
+    --red-soft: rgba(207, 34, 46, 0.11);
+    --purple: #8250df;
+    --code-bg: #f0f3f6;
+    --shadow: 0 6px 18px rgba(31,35,40,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    overflow: hidden;
+  }
+  code, pre, textarea.code-input, .line-numbers {
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "Source Code Pro", Consolas, monospace;
+  }
+
+  /* Barra Superior */
+  .topbar {
+    height: 56px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .brand-crab {
+    font-size: 1.45rem;
+  }
+  .brand-sub {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  .main-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .nav-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text-main);
+  }
+  .nav-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(247, 76, 0, 0.35);
+  }
+
+  .top-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill.compiler-ok { border-color: rgba(46,160,67,0.45); color: var(--green); background: var(--green-soft); }
+  .pill.compiler-sim { border-color: rgba(210,153,34,0.45); color: var(--yellow); background: var(--yellow-soft); }
+  .pill.xp-pill { color: var(--purple); }
+
+  .icon-btn {
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .icon-btn:hover { background: var(--bg-hover); }
+
+  /* Views principais */
+  .view-container {
+    height: calc(100vh - 56px);
+    display: none;
+  }
+  .view-container.active {
+    display: flex;
+  }
+
+  /* VIEW 1: ESTÚDIO DE AULAS (3 Colunas) */
+  .sidebar {
+    width: 295px;
+    min-width: 255px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    transition: width 0.2s;
+  }
+  .sidebar.collapsed {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    border-right: none;
+  }
+  .sidebar-header {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-size: 0.85rem;
+  }
+  .search-input:focus {
+    outline: 2px solid var(--accent);
+    border-color: transparent;
+  }
+  .progress-bar-wrap {
+    background: var(--bg-elevated);
+    height: 7px;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    background: linear-gradient(90deg, var(--accent), #ff9a3c);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .filter-row {
+    display: flex;
+    gap: 4px;
+  }
+  .filter-chip {
+    flex: 1;
+    font-size: 0.74rem;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .filter-chip.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .curriculum-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .track-group {
+    margin-bottom: 12px;
+  }
+  .track-header {
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 6px 8px;
+  }
+  .lesson-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 3px;
+    border: 1px solid transparent;
+    transition: background 0.12s;
+  }
+  .lesson-item:hover { background: var(--bg-hover); }
+  .lesson-item.active {
+    background: var(--accent-soft);
+    border-color: rgba(247, 76, 0, 0.4);
+  }
+  .lesson-status-icon {
+    font-size: 0.92rem;
+    margin-top: 1px;
+    min-width: 18px;
+  }
+  .lesson-item-info { flex: 1; min-width: 0; }
+  .lesson-item-title {
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .lesson-item-meta {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Painel Central: Teoria, Raio-X, Dicas & FAQ, Quiz */
+  .lesson-pane {
+    flex: 1.08;
+    min-width: 340px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    background: var(--bg-app);
+  }
+  .lesson-top {
+    padding: 14px 20px 10px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .lesson-breadcrumb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .lesson-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .lesson-title-row h1 {
+    font-size: 1.22rem;
+    line-height: 1.28;
+  }
+  .lesson-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .subtabs {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+  .subtab-btn {
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 0.81rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .subtab-btn:hover { color: var(--text-main); }
+  .subtab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .lesson-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 36px;
+    line-height: 1.68;
+    font-size: 0.94rem;
+  }
+
+  /* Tipografia rica das Aulas */
+  .rich-content h3 {
+    font-size: 1.12rem;
+    margin: 20px 0 10px;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+  }
+  .rich-content h3:first-child { margin-top: 0; }
+  .rich-content h4 {
+    font-size: 0.98rem;
+    margin: 16px 0 8px;
+    color: var(--blue);
+  }
+  .rich-content p { margin-bottom: 12px; }
+  .rich-content ul, .rich-content ol {
+    margin: 8px 0 14px 22px;
+  }
+  .rich-content li { margin-bottom: 6px; }
+  .rich-content code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.86em;
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .rich-content pre {
+    background: #0b0f14;
+    color: #e6edf3;
+    padding: 13px 15px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    margin: 12px 0 16px;
+    position: relative;
+    line-height: 1.5;
+    font-size: 0.85rem;
+  }
+  .rich-content pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .code-try-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    color: #e6edf3;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+  .code-try-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+  .rich-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.86rem;
+  }
+  .rich-content th, .rich-content td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .rich-content th { background: var(--bg-elevated); }
+
+  .callout {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin: 14px 0;
+    border-left: 4px solid var(--blue);
+    background: var(--blue-soft);
+    font-size: 0.9rem;
+  }
+  .callout.warn {
+    border-left-color: var(--yellow);
+    background: var(--yellow-soft);
+  }
+  .callout.tip {
+    border-left-color: var(--green);
+    background: var(--green-soft);
+  }
+  .mem-diagram {
+    background: #0b0f14;
+    border: 1px dashed var(--purple);
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    color: #d2a8ff;
+    overflow-x: auto;
+    font-size: 0.83rem;
+  }
+  .mem-diagram pre {
+    margin: 0;
+    border: none;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  /* Cartões de Raio-X, Dicas, Q&A e Quiz */
+  .xray-grid {
+    display: grid;
+    gap: 10px;
+  }
+  .xray-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .xray-token {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: monospace;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    font-size: 0.9rem;
+  }
+  .tip-card, .qa-card, .quiz-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .qa-q {
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+  .quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.12s;
+  }
+  .quiz-option:hover { border-color: var(--accent); }
+  .quiz-option.correct {
+    background: var(--green-soft);
+    border-color: var(--green);
+    font-weight: 600;
+  }
+  .quiz-option.wrong {
+    background: var(--red-soft);
+    border-color: var(--red);
+  }
+
+  /* Painel Direito: Editor de Código e Console */
+  .workspace-pane {
+    flex: 1.05;
+    min-width: 360px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-panel);
+  }
+  .exercise-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    max-height: 33%;
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    font-size: 0.87rem;
+    line-height: 1.55;
+  }
+  .exercise-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .badge-level {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #121720;
+    border-bottom: 1px solid #262e3a;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .toolbar-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 1px solid transparent;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.81rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: filter 0.12s, background 0.12s;
+  }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .btn-run { background: #238636; color: #fff; }
+  .btn-run:hover { background: #2ea043; }
+  .btn-verify { background: var(--accent); color: #fff; }
+  .btn-verify:hover { background: var(--accent-hover); }
+  .btn-sec {
+    background: #212834;
+    color: #d0d7de;
+    border-color: #353f4f;
+  }
+  .btn-sec:hover { background: #2c3545; }
+
+  .editor-wrapper {
+    flex: 1;
+    min-height: 180px;
+    display: flex;
+    background: var(--bg-editor);
+    position: relative;
+    overflow: hidden;
+  }
+  .line-numbers {
+    width: 44px;
+    padding: 12px 8px 12px 0;
+    text-align: right;
+    color: #5c6773;
+    background: #090d12;
+    border-right: 1px solid #1e2631;
+    font-size: 0.86rem;
+    line-height: 1.52;
+    user-select: none;
+    overflow: hidden;
+  }
+  textarea.code-input {
+    flex: 1;
+    background: transparent;
+    color: #e6edf3;
+    border: none;
+    resize: none;
+    padding: 12px 14px;
+    font-size: 0.86rem;
+    line-height: 1.52;
+    tab-size: 4;
+    outline: none;
+    white-space: pre;
+    overflow: auto;
+  }
+
+  .console-pane {
+    height: 34%;
+    min-height: 150px;
+    background: #090c10;
+    color: #d0d7de;
+    border-top: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .console-header {
+    padding: 6px 12px;
+    background: #121720;
+    border-bottom: 1px solid #222a35;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #8b949e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .console-body {
+    flex: 1;
+    padding: 10px 14px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .console-banner-pass {
+    background: rgba(46, 160, 67, 0.2);
+    border: 1px solid #2ea043;
+    color: #7ee787;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-family: sans-serif;
+  }
+  .console-banner-fail {
+    background: rgba(248, 81, 73, 0.16);
+    border: 1px solid #f85149;
+    color: #ffa198;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-family: sans-serif;
+  }
+  .mentor-box {
+    background: rgba(210, 153, 34, 0.14);
+    border-left: 4px solid #d29922;
+    color: #f2cc60;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-family: sans-serif;
+    line-height: 1.5;
+  }
+  .hint-drawer {
+    background: rgba(88, 166, 255, 0.13);
+    border-left: 4px solid #58a6ff;
+    color: #a5d6ff;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-family: sans-serif;
+  }
+
+  /* VIEWS 2 e 3: Páginas de Crates/Projetos e FAQ */
+  .page-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 26px 32px 48px;
+  }
+  .page-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .hero-banner {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .card-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    width: fit-content;
+  }
+  .cmd-box {
+    background: #0b0f14;
+    color: #7ee787;
+    padding: 8px 11px;
+    border-radius: 7px;
+    font-family: monospace;
+    font-size: 0.81rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #262f3d;
+  }
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .faq-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  @media (max-width: 980px) {
+    #view-lessons.active { flex-direction: column; overflow-y: auto; }
+    .sidebar { width: 100%; max-height: 220px; }
+    .lesson-pane, .workspace-pane { min-width: 100%; height: auto; min-height: 480px; }
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Modal Visualizador de Projeto Cargo */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 920px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <button class="icon-btn" id="btn-toggle-sidebar" title="Mostrar/Ocultar Trilhas">☰ Trilhas</button>
+    <div class="brand">
+      <span class="brand-crab">🦀</span>
+      <div>
+        Academia Rust
+        <span class="brand-sub">Do Zero Absoluto à Maestria</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="main-nav">
+    <button class="nav-btn active" data-view="lessons">📚 Aulas & Prática</button>
+    <button class="nav-btn" data-view="crates">📦 Crates & Projetos GUI</button>
+    <button class="nav-btn" data-view="faq">🩺 Tira-Dúvidas & Erros</button>
+    <button class="nav-btn" data-view="playground">🧪 Playground Livre</button>
+  </nav>
+
+  <div class="top-status">
+    <span class="pill xp-pill" id="xp-badge">⭐ 0 XP</span>
+    <span class="pill" id="progress-badge">0 / 38 Aulas</span>
+    <span class="pill compiler-ok" id="compiler-badge" title="Verificando compilador...">⏳ Verificando...</span>
+    <button class="icon-btn" id="btn-theme" title="Alternar Tema Claro/Escuro">☀️</button>
+  </div>
+</header>
+
+<!-- VIEW 1: ESTÚDIO DE AULAS -->
+<main class="view-container active" id="view-lessons">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <input type="text" id="lesson-search" class="search-input" placeholder="🔍 Buscar aula, recurso, tópico..." />
+      <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
+        <span>Seu Progresso Geral</span>
+        <strong id="progress-pct">0%</strong>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+      <div class="filter-row">
+        <button class="filter-chip active" data-filter="all">Todas</button>
+        <button class="filter-chip" data-filter="todo">Pendentes</button>
+        <button class="filter-chip" data-filter="done">Concluídas</button>
+      </div>
+    </div>
+    <div class="curriculum-list" id="curriculum-list"></div>
+  </aside>
+
+  <section class="lesson-pane">
+    <div class="lesson-top">
+      <div class="lesson-breadcrumb">
+        <span id="lesson-track-label">Trilha 1</span>
+        <div style="display:flex; gap:6px;">
+          <button class="icon-btn" id="btn-prev-lesson">← Anterior</button>
+          <button class="icon-btn" id="btn-next-lesson">Próxima →</button>
+        </div>
+      </div>
+      <div class="lesson-title-row">
+        <h1 id="lesson-title">Carregando...</h1>
+        <span class="badge-level" id="lesson-meta-badge">Iniciante</span>
+      </div>
+      <div class="lesson-subtitle" id="lesson-subtitle"></div>
+
+      <div class="subtabs">
+        <button class="subtab-btn active" data-subtab="theory">📖 Teoria & Explicação</button>
+        <button class="subtab-btn" data-subtab="xray">🔬 Raio-X da Sintaxe</button>
+        <button class="subtab-btn" data-subtab="tips">💡 Dicas & Dúvidas</button>
+        <button class="subtab-btn" data-subtab="quiz">🧠 Quiz de Fixação</button>
+      </div>
+    </div>
+
+    <div class="lesson-scroll rich-content" id="lesson-content-area"></div>
+  </section>
+
+  <section class="workspace-pane">
+    <div class="exercise-header rich-content">
+      <div class="exercise-header-top">
+        <strong style="color:var(--accent); font-size:0.9rem;">🛠️ Atividade Prática Guiada</strong>
+        <div id="related-project-slot"></div>
+      </div>
+      <div id="exercise-prompt"></div>
+    </div>
+
+    <div class="editor-toolbar">
+      <div class="toolbar-group">
+        <button class="btn btn-run" id="btn-run-code" title="Atalho: Ctrl + Enter">▶ Executar</button>
+        <button class="btn btn-verify" id="btn-verify-code" title="Atalho: Ctrl + Shift + Enter">✓ Verificar Exercício</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn btn-sec" id="btn-hint">💡 Dica (0/3)</button>
+        <button class="btn btn-sec" id="btn-solution">👁 Solução</button>
+        <button class="btn btn-sec" id="btn-reset">↺ Resetar</button>
+      </div>
+    </div>
+
+    <div class="editor-wrapper">
+      <div class="line-numbers" id="editor-lines">1</div>
+      <textarea class="code-input" id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+    </div>
+
+    <div class="console-pane">
+      <div class="console-header">
+        <span>🖥️ CONSOLE DE COMPILAÇÃO & PROFESSOR RUST</span>
+        <span id="console-timing">Pronto (Ctrl+Enter para executar)</span>
+      </div>
+      <div class="console-body" id="console-output">Clique em "▶ Executar" para rodar seu código ou em "✓ Verificar Exercício" para validar sua solução com os testes automatizados!</div>
+    </div>
+  </section>
+</main>
+
+<!-- VIEW 2: CRATES & PROJETOS GUI -->
+<main class="view-container" id="view-crates">
+  <div class="page-scroll">
+    <div class="page-inner">
+      <div class="hero-banner">
+        <div>
+          <h2 style="font-size:1.4rem; margin-bottom:6px;">📦 Laboratório de Crates & Interfaces Gráficas (GUI)</h2>
+          <p style="color:var(--text-muted); max-width:740px;">
+            Gere projetos Cargo completos e comentados diretamente no seu disco (<code>projetos_praticos/</code>) — incluindo aplicativos Desktop com janela gráfica real em <strong>eframe/egui</strong> e <strong>iced</strong>, dashboards TUI com <strong>ratatui</strong>, CLIs com <strong>clap + serde</strong> e servidores Web com <strong>axum + tokio</strong>!
+          </p>
+        </div>
+        <button class="btn btn-verify" id="btn-export-all" style="padding:11px 18px; font-size:0.9rem;">
+          🚀 Gerar Todos os 6 Projetos no Disco
+        </button>
+      </div>
+
+      <div id="export-feedback-banner" style="display:none; margin-bottom:20px;" class="callout tip"></div>
+
+      <h3 style="margin-bottom:14px; color:var(--accent);">🖥️ Projetos Práticos Cargo Prontos para Baixar Crates e Rodar</h3>
+      <div class="cards-grid" id="projects-grid"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:28px 0 14px;">
+        <h3 style="color:var(--accent);">🦀 Guia das Crates Mais Importantes do Mundo Rust</h3>
+        <input type="text" id="crate-search" class="search-input" style="max-width:320px;" placeholder="🔍 Filtrar crate (ex: gui, serde, tokio, sql)..." />
+      </div>
+      <div class="cards-grid" id="crates-grid"></div>
+    </div>
+  </div>
+</main>
+
+<!-- VIEW 3: TIRA-DÚVIDAS & ERROS -->
+<main class="view-container" id="view-faq">
+  <div class="page-scroll">
+    <div class="page-inner">
+      <div class="hero-banner">
+        <div style="flex:1;">
+          <h2 style="font-size:1.4rem; margin-bottom:6px;">🩺 Central Tira-Dúvidas & Dicionário de Erros do Compilador</h2>
+          <p style="color:var(--text-muted);">
+            Esclareça dúvidas desde o zero absoluto até arquitetura avançada, e entenda em português claro o que cada código de erro do <code>rustc</code> significa e como consertar.
+          </p>
+        </div>
+        <input type="text" id="faq-search" class="search-input" style="max-width:360px;" placeholder="🔍 Buscar erro (ex: E0382, &str, clone, GUI, null)..." />
+      </div>
+      <div class="faq-list" id="faq-list"></div>
+    </div>
+  </div>
+</main>
+
+<!-- VIEW 4: PLAYGROUND LIVRE -->
+<main class="view-container" id="view-playground">
+  <section class="workspace-pane" style="flex:1;">
+    <div class="editor-toolbar">
+      <div class="toolbar-group">
+        <button class="btn btn-run" id="btn-pg-run">▶ Executar no Playground (Ctrl+Enter)</button>
+        <select id="pg-template-select" class="icon-btn" style="padding:6px 10px;">
+          <option value="">📋 Carregar Exemplo Rápido...</option>
+          <option value="hello">1. Olá Mundo & Formatação</option>
+          <option value="ownership">2. Ownership, Borrowing & Structs</option>
+          <option value="iterators">3. Pipeline Funcional com Iteradores</option>
+          <option value="threads">4. Concorrência Multi-Thread + Canais</option>
+          <option value="pattern">5. Enums & Pattern Matching Avançado</option>
+        </select>
+      </div>
+      <span style="font-size:0.78rem; color:#8b949e;">Espaço livre para testar qualquer código Rust padrão!</span>
+    </div>
+    <div class="editor-wrapper">
+      <div class="line-numbers" id="pg-lines">1</div>
+      <textarea class="code-input" id="pg-editor" spellcheck="false"></textarea>
+    </div>
+    <div class="console-pane" style="height:38%;">
+      <div class="console-header">
+        <span>🖥️ SAÍDA DO PLAYGROUND</span>
+        <span id="pg-timing">Pronto</span>
+      </div>
+      <div class="console-body" id="pg-console">Escreva qualquer código Rust acima e clique em "▶ Executar no Playground"!</div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal para Inspecionar Código dos Projetos Cargo/GUI -->
+<div class="modal-backdrop" id="project-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <strong id="modal-title">Arquivos do Projeto</strong>
+      <button class="icon-btn" id="btn-close-modal">✕ Fechar</button>
+    </div>
+    <div class="modal-body rich-content" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const STATE = {
+  lessons: [],
+  crates: [],
+  projects: [],
+  faq: [],
+  toolchain: null,
+  workspaceDir: "",
+  currentLessonIndex: 0,
+  currentSubtab: "theory",
+  lessonFilter: "all",
+  hintStep: 0,
+  progress: {
+    completed: [],
+    quizzes: {},
+    drafts: {}
+  }
+};
+
+const PG_SNIPPETS = {
+  hello: `fn main() {\n    let nome = "Futuro Mestre em Rust";\n    let ano = 2026;\n    println!("🦀 Bem-vindo(a), {nome}! Ano: {ano}");\n\n    let numeros = [10, 20, 30, 40];\n    println!("Debug de array com {{:?}}: {:?}", numeros);\n}`,
+  ownership: `#[derive(Debug)]\nstruct ContaBancaria {\n    titular: String,\n    saldo_centavos: i64,\n}\n\nimpl ContaBancaria {\n    fn depositar(&mut self, valor: i64) {\n        self.saldo_centavos += valor;\n    }\n    fn saldo_reais(&self) -> f64 {\n        self.saldo_centavos as f64 / 100.0\n    }\n}\n\nfn main() {\n    let mut conta = ContaBancaria {\n        titular: String::from("Ana"),\n        saldo_centavos: 150_00,\n    };\n    conta.depositar(75_50);\n    println!("Titular: {} | Saldo: R$ {:.2}", conta.titular, conta.saldo_reais());\n}`,
+  iterators: `fn main() {\n    let vendas = vec![120.0, 45.0, 310.0, 80.0, 500.0, 25.0];\n\n    // Pipeline funcional de custo zero:\n    let total_vip: f64 = vendas\n        .iter()\n        .copied()\n        .filter(|&v| v >= 100.0)\n        .map(|v| v * 0.90) // 10% de desconto\n        .sum();\n\n    println!("Total das vendas VIP com desconto: R$ {:.2}", total_vip);\n}`,
+  threads: `use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n\n    for id in 1..=4 {\n        let tx_clone = tx.clone();\n        thread::spawn(move || {\n            let quadrado = id * id;\n            tx_clone.send(format!("Worker #{id} calculou {quadrado}")).unwrap();\n        });\n    }\n    drop(tx); // Fecha o transmissor original\n\n    for msg in rx {\n        println!("📩 Recebido: {msg}");\n    }\n}`,
+  pattern: `enum EventoApp {\n    Clique { x: i32, y: i32 },\n    TextoDigitado(String),\n    Sair,\n}\n\nfn processar(ev: EventoApp) {\n    match ev {\n        EventoApp::Clique { x, y } if x > 0 && y > 0 => {\n            println!("Clique válido na área positiva: ({x}, {y})");\n        }\n        EventoApp::Clique { x, y } => println!("Clique fora da área principal: ({x}, {y})"),\n        EventoApp::TextoDigitado(txt) => println!("Texto: {txt}"),\n        EventoApp::Sair => println!("Encerrando aplicação..."),\n    }\n}\n\nfn main() {\n    processar(EventoApp::Clique { x: 120, y: 340 });\n    processar(EventoApp::TextoDigitado(String::from("Rust é incrível!")));\n    processar(EventoApp::Sair);\n}`
+};
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function updateLineNumbers(textarea, gutter) {
+  const count = (textarea.value.match(/\n/g) || []).length + 1;
+  let lines = "";
+  for (let i = 1; i <= count; i++) {
+    lines += i + "\n";
+  }
+  gutter.textContent = lines;
+  gutter.scrollTop = textarea.scrollTop;
+}
+
+function attachCodeEditorBehavior(textarea, gutter, onRun, onVerify) {
+  textarea.addEventListener("input", () => updateLineNumbers(textarea, gutter));
+  textarea.addEventListener("scroll", () => { gutter.scrollTop = textarea.scrollTop; });
+  textarea.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      if (e.shiftKey && onVerify) onVerify();
+      else if (onRun) onRun();
+      return;
+    }
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      textarea.value = textarea.value.substring(0, start) + "    " + textarea.value.substring(end);
+      textarea.selectionStart = textarea.selectionEnd = start + 4;
+      textarea.dispatchEvent(new Event("input"));
+    } else if (e.key === "Enter") {
+      const start = textarea.selectionStart;
+      const before = textarea.value.substring(0, start);
+      const currentLine = before.split("\n").pop() || "";
+      const indentMatch = currentLine.match(/^(\s*)/);
+      let indent = indentMatch ? indentMatch[1] : "";
+      if (currentLine.trimEnd().endsWith("{")) {
+        indent += "    ";
+      }
+      if (indent.length > 0) {
+        e.preventDefault();
+        const after = textarea.value.substring(textarea.selectionEnd);
+        textarea.value = before + "\n" + indent + after;
+        textarea.selectionStart = textarea.selectionEnd = start + 1 + indent.length;
+        textarea.dispatchEvent(new Event("input"));
+      }
+    }
+  });
+}
+
+async function saveProgress() {
+  try {
+    await fetch("/api/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(STATE.progress)
+    });
+  } catch (_) {}
+}
+
+function updateTopStats() {
+  const total = STATE.lessons.length || 38;
+  const doneCount = STATE.progress.completed.length;
+  const quizCount = Object.keys(STATE.progress.quizzes || {}).length;
+  const xp = doneCount * 100 + quizCount * 40;
+  const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+  document.getElementById("xp-badge").textContent = `⭐ ${xp} XP`;
+  document.getElementById("progress-badge").textContent = `✅ ${doneCount} / ${total} Aulas`;
+  document.getElementById("progress-pct").textContent = `${pct}%`;
+  document.getElementById("progress-bar-fill").style.width = `${pct}%`;
+}
+
+function renderSidebar() {
+  const listEl = document.getElementById("curriculum-list");
+  const query = document.getElementById("lesson-search").value.trim().toLowerCase();
+  listEl.innerHTML = "";
+
+  const tracks = new Map();
+  STATE.lessons.forEach((lesson, idx) => {
+    const isDone = STATE.progress.completed.includes(lesson.id);
+    if (STATE.lessonFilter === "done" && !isDone) return;
+    if (STATE.lessonFilter === "todo" && isDone) return;
+    if (query) {
+      const hay = `${lesson.number} ${lesson.title} ${lesson.subtitle} ${lesson.track_title} ${lesson.level}`.toLowerCase();
+      if (!hay.includes(query)) return;
+    }
+    if (!tracks.has(lesson.track_number)) {
+      tracks.set(lesson.track_number, { title: lesson.track_title, items: [] });
+    }
+    tracks.get(lesson.track_number).items.push({ lesson, idx, isDone });
+  });
+
+  for (const [, group] of tracks) {
+    const wrap = document.createElement("div");
+    wrap.className = "track-group";
+    const hdr = document.createElement("div");
+    hdr.className = "track-header";
+    hdr.textContent = group.title;
+    wrap.appendChild(hdr);
+
+    for (const { lesson, idx, isDone } of group.items) {
+      const item = document.createElement("div");
+      item.className = "lesson-item" + (idx === STATE.currentLessonIndex ? " active" : "");
+      const quizOk = STATE.progress.quizzes && STATE.progress.quizzes[lesson.id];
+      const numStr = String(lesson.number).padStart(2, "0");
+      item.innerHTML = `
+        <div class="lesson-status-icon">${isDone ? "✅" : "⭕"}</div>
+        <div class="lesson-item-info">
+          <div class="lesson-item-title">${numStr}. ${escapeHtml(lesson.title)}</div>
+          <div class="lesson-item-meta">${escapeHtml(lesson.level)} • ~${lesson.estimated_minutes} min ${quizOk ? "• 🧠 Quiz OK" : ""}</div>
+        </div>
+      `;
+      item.addEventListener("click", () => selectLesson(idx));
+      wrap.appendChild(item);
+    }
+    listEl.appendChild(wrap);
+  }
+}
+
+function selectLesson(idx) {
+  if (idx < 0 || idx >= STATE.lessons.length) return;
+  STATE.currentLessonIndex = idx;
+  STATE.hintStep = 0;
+  const lesson = STATE.lessons[idx];
+
+  document.getElementById("lesson-track-label").textContent = lesson.track_title;
+  document.getElementById("lesson-title").textContent = `Aula ${String(lesson.number).padStart(2, "0")}: ${lesson.title}`;
+  document.getElementById("lesson-meta-badge").textContent = `${lesson.level} • ${lesson.estimated_minutes} min`;
+  document.getElementById("lesson-subtitle").textContent = lesson.subtitle;
+  document.getElementById("exercise-prompt").innerHTML = lesson.exercise_prompt_html;
+
+  const projSlot = document.getElementById("related-project-slot");
+  projSlot.innerHTML = "";
+  if (lesson.related_project_id) {
+    const btn = document.createElement("button");
+    btn.className = "btn btn-verify";
+    btn.style.fontSize = "0.75rem";
+    btn.style.padding = "4px 9px";
+    btn.textContent = "📦 Gerar Projeto Cargo Real no Disco";
+    btn.addEventListener("click", () => exportSingleProject(lesson.related_project_id, true));
+    projSlot.appendChild(btn);
+  }
+
+  const editor = document.getElementById("code-editor");
+  const savedDraft = STATE.progress.drafts && STATE.progress.drafts[lesson.id];
+  editor.value = savedDraft !== undefined ? savedDraft : lesson.starter_code;
+  updateLineNumbers(editor, document.getElementById("editor-lines"));
+
+  const totalHints = (lesson.hints || []).length;
+  document.getElementById("btn-hint").textContent = `💡 Dica (0/${totalHints})`;
+
+  document.getElementById("console-output").textContent =
+    `Aula ${String(lesson.number).padStart(2, "0")} pronta! Leia a explicação à esquerda, complete o desafio acima e clique em "✓ Verificar Exercício".`;
+  document.getElementById("console-timing").textContent = "Pronto";
+
+  document.getElementById("btn-prev-lesson").disabled = idx === 0;
+  document.getElementById("btn-next-lesson").disabled = idx === STATE.lessons.length - 1;
+
+  renderLessonSubtab();
+  renderSidebar();
+}
+
+function renderLessonSubtab() {
+  const lesson = STATE.lessons[STATE.currentLessonIndex];
+  if (!lesson) return;
+  const area = document.getElementById("lesson-content-area");
+  area.scrollTop = 0;
+
+  document.querySelectorAll(".subtab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.subtab === STATE.currentSubtab);
+  });
+
+  if (STATE.currentSubtab === "theory") {
+    area.innerHTML = lesson.theory_html;
+    // Adiciona botão "Testar no Playground" nos exemplos <pre><code> que têm fn main
+    area.querySelectorAll("pre").forEach(pre => {
+      const txt = pre.textContent || "";
+      if (txt.includes("fn main")) {
+        const btn = document.createElement("button");
+        btn.className = "code-try-btn";
+        btn.textContent = "🧪 Testar no Playground";
+        btn.addEventListener("click", () => {
+          switchMainView("playground");
+          const pgEd = document.getElementById("pg-editor");
+          pgEd.value = txt.trim();
+          updateLineNumbers(pgEd, document.getElementById("pg-lines"));
+        });
+        pre.appendChild(btn);
+      }
+    });
+  } else if (STATE.currentSubtab === "xray") {
+    let html = `<h3>🔬 Raio-X de Cada Recurso e Símbolo desta Aula</h3>
+      <p>Entenda exatamente o papel de cada palavra-chave e símbolo da sintaxe do Rust apresentados aqui:</p>
+      <div class="xray-grid">`;
+    (lesson.syntax_xray || []).forEach(item => {
+      html += `<div class="xray-card">
+        <span class="xray-token">${escapeHtml(item.token)}</span>
+        <div>${escapeHtml(item.meaning)}</div>
+      </div>`;
+    });
+    html += `</div>`;
+    area.innerHTML = html;
+  } else if (STATE.currentSubtab === "tips") {
+    let html = `<h3>💡 Dicas de Mestre & Boas Práticas em Produção</h3>`;
+    (lesson.tips || []).forEach((tip, i) => {
+      html += `<div class="tip-card"><strong>🚀 Dica #${i + 1}:</strong> ${escapeHtml(tip)}</div>`;
+    });
+    html += `<h3>❓ Esclarecimento de Dúvidas Comuns</h3>`;
+    (lesson.qa || []).forEach(item => {
+      html += `<div class="qa-card">
+        <div class="qa-q">❓ ${escapeHtml(item.question)}</div>
+        <div>${escapeHtml(item.answer)}</div>
+      </div>`;
+    });
+    area.innerHTML = html;
+  } else if (STATE.currentSubtab === "quiz") {
+    const q = lesson.quiz;
+    const alreadyDone = STATE.progress.quizzes && STATE.progress.quizzes[lesson.id];
+    let html = `<h3>🧠 Quiz Rápido de Fixação (+40 XP)</h3>
+      <div class="quiz-box">
+        <p style="font-weight:700; font-size:1rem;">${escapeHtml(q.question)}</p>
+        <div id="quiz-options-wrap"></div>
+        <div id="quiz-feedback" style="margin-top:12px;"></div>
+      </div>`;
+    area.innerHTML = html;
+    const wrap = document.getElementById("quiz-options-wrap");
+    const fb = document.getElementById("quiz-feedback");
+
+    q.options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "quiz-option";
+      btn.textContent = `${String.fromCharCode(65 + idx)}) ${opt}`;
+      if (alreadyDone && idx === q.correct_index) {
+        btn.classList.add("correct");
+      }
+      btn.addEventListener("click", () => {
+        wrap.querySelectorAll(".quiz-option").forEach((b, j) => {
+          b.classList.remove("correct", "wrong");
+          if (j === q.correct_index) b.classList.add("correct");
+        });
+        if (idx === q.correct_index) {
+          fb.innerHTML = `<div class="callout tip"><strong>✅ Resposta Correta!</strong> ${escapeHtml(q.explanation)}</div>`;
+          if (!STATE.progress.quizzes[lesson.id]) {
+            STATE.progress.quizzes[lesson.id] = true;
+            updateTopStats();
+            renderSidebar();
+            saveProgress();
+          }
+        } else {
+          btn.classList.add("wrong");
+          fb.innerHTML = `<div class="callout warn"><strong>❌ Quase!</strong> Veja a opção destacada em verde.<br/><strong>Explicação:</strong> ${escapeHtml(q.explanation)}</div>`;
+        }
+      });
+      wrap.appendChild(btn);
+    });
+
+    if (alreadyDone) {
+      fb.innerHTML = `<div class="callout tip"><strong>✅ Você já acertou este Quiz!</strong> ${escapeHtml(q.explanation)}</div>`;
+    }
+  }
+}
+
+function renderExecutionOutput(container, data, isVerification, lesson) {
+  container.innerHTML = "";
+
+  if (isVerification) {
+    const banner = document.createElement("div");
+    banner.className = data.passed ? "console-banner-pass" : "console-banner-fail";
+    banner.innerHTML = `<strong>${escapeHtml(data.feedback)}</strong>`;
+    if (data.passed && STATE.currentLessonIndex + 1 < STATE.lessons.length) {
+      const nextBtn = document.createElement("button");
+      nextBtn.className = "btn btn-run";
+      nextBtn.style.marginTop = "8px";
+      nextBtn.textContent = "Avançar para a Próxima Aula →";
+      nextBtn.addEventListener("click", () => selectLesson(STATE.currentLessonIndex + 1));
+      banner.appendChild(document.createElement("br"));
+      banner.appendChild(nextBtn);
+    }
+    container.appendChild(banner);
+  }
+
+  if (data.stdout && data.stdout.trim()) {
+    const outBlock = document.createElement("div");
+    outBlock.innerHTML = `<span style="color:#7ee787;font-weight:bold;">── Saída do Programa (stdout) ──</span>\n${escapeHtml(data.stdout)}\n`;
+    container.appendChild(outBlock);
+  } else if (!isVerification && data.success) {
+    const outBlock = document.createElement("div");
+    outBlock.style.color = "#7ee787";
+    outBlock.textContent = "✅ Compilado e executado com sucesso (nenhuma saída impressa no stdout).";
+    container.appendChild(outBlock);
+  }
+
+  if (data.test_output && data.test_output.trim()) {
+    const tBlock = document.createElement("div");
+    tBlock.style.marginTop = "8px";
+    tBlock.innerHTML = `<span style="color:#58a6ff;font-weight:bold;">── Bateria de Testes Automatizados ──</span>\n${escapeHtml(data.test_output)}\n`;
+    container.appendChild(tBlock);
+  }
+
+  if (data.stderr && data.stderr.trim()) {
+    const errBlock = document.createElement("div");
+    errBlock.style.marginTop = "8px";
+    errBlock.style.color = "#ffa198";
+    errBlock.innerHTML = `<span style="font-weight:bold;">── Mensagens do Compilador (rustc) ──</span>\n${escapeHtml(data.stderr)}`;
+    container.appendChild(errBlock);
+  }
+
+  if (data.pt_hints && data.pt_hints.length > 0) {
+    data.pt_hints.forEach(h => {
+      const mentor = document.createElement("div");
+      mentor.className = "mentor-box";
+      mentor.innerHTML = `<strong>🇵🇹 Professor Rust (Tradução & Dica):</strong><br/>${escapeHtml(h).replace(/\n/g, "<br/>")}`;
+      container.appendChild(mentor);
+    });
+  }
+}
+
+async function runCurrentLessonCode() {
+  const btn = document.getElementById("btn-run-code");
+  const code = document.getElementById("code-editor").value;
+  const out = document.getElementById("console-output");
+  btn.disabled = true;
+  out.textContent = "⏳ Compilando e executando seu código Rust...";
+
+  try {
+    const resp = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code })
+    });
+    const data = await resp.json();
+    document.getElementById("console-timing").textContent =
+      data.simulated ? "Simulador Portátil" : `Executado em ${data.duration_ms} ms`;
+    renderExecutionOutput(out, data, false, null);
+  } catch (err) {
+    out.textContent = "Erro de comunicação com o motor local: " + err;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function verifyCurrentLessonCode() {
+  const lesson = STATE.lessons[STATE.currentLessonIndex];
+  if (!lesson) return;
+  const btn = document.getElementById("btn-verify-code");
+  const code = document.getElementById("code-editor").value;
+  const out = document.getElementById("console-output");
+  btn.disabled = true;
+  out.textContent = "⏳ Compilando código e rodando testes automatizados da aula...";
+
+  try {
+    const resp = await fetch("/api/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lesson_id: lesson.id, code })
+    });
+    const data = await resp.json();
+    document.getElementById("console-timing").textContent =
+      data.passed ? "✅ Verificado com Sucesso!" : "⚠️ Ajustes Necessários";
+    renderExecutionOutput(out, data, true, lesson);
+
+    if (data.passed && !STATE.progress.completed.includes(lesson.id)) {
+      STATE.progress.completed.push(lesson.id);
+      updateTopStats();
+      renderSidebar();
+      saveProgress();
+    }
+  } catch (err) {
+    out.textContent = "Erro ao verificar exercício: " + err;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function exportSingleProject(projectId, alertInConsole) {
+  try {
+    const resp = await fetch("/api/export-project", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project_id: projectId })
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      const msg = `✅ Projeto Cargo gerado com sucesso em:\n${data.path}\n\nPara baixar as crates e rodar, abra um terminal nessa pasta e execute:\n  cd "${data.path}"\n  ${data.how_to_run}`;
+      if (alertInConsole) {
+        const out = document.getElementById("console-output");
+        out.innerHTML = `<div class="console-banner-pass">${escapeHtml(msg).replace(/\n/g, "<br/>")}</div>`;
+      } else {
+        const banner = document.getElementById("export-feedback-banner");
+        banner.style.display = "block";
+        banner.innerHTML = `<strong>🎉 Projeto Exportado!</strong> Pasta criada em: <code>${escapeHtml(data.path)}</code><br/>No terminal, rode: <code>cd "${escapeHtml(data.path)}" && ${escapeHtml(data.how_to_run)}</code>`;
+      }
+    }
+  } catch (e) {
+    alert("Erro ao exportar projeto: " + e);
+  }
+}
+
+function openProjectModal(proj) {
+  document.getElementById("modal-title").textContent = `📂 ${proj.title}`;
+  let html = `<p>${escapeHtml(proj.description)}</p>
+    <div class="callout info"><strong>Como compilar e baixar as crates automaticamente:</strong><br/><code>${escapeHtml(proj.how_to_run)}</code></div>`;
+  (proj.files || []).forEach(f => {
+    html += `<h4>📄 ${escapeHtml(f.relative_path)}</h4><pre><code>${escapeHtml(f.content)}</code></pre>`;
+  });
+  document.getElementById("modal-body").innerHTML = html;
+  document.getElementById("project-modal").classList.add("open");
+}
+
+function renderCratesAndProjects() {
+  const projGrid = document.getElementById("projects-grid");
+  projGrid.innerHTML = "";
+  STATE.projects.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="card-tag">${escapeHtml(p.category)}</span>
+        <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(p.difficulty)}</span>
+      </div>
+      <h4 style="font-size:1.04rem;">${escapeHtml(p.title)}</h4>
+      <p style="font-size:0.86rem; color:var(--text-muted); flex:1;">${escapeHtml(p.description)}</p>
+      <div style="font-size:0.78rem;"><strong>Crates:</strong> <code>${escapeHtml(p.crates_used.join(", "))}</code></div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button class="btn btn-verify btn-exp" style="flex:1; justify-content:center;">📦 Gerar no Disco</button>
+        <button class="btn btn-sec btn-inspect">👁 Ver Código</button>
+      </div>
+    `;
+    card.querySelector(".btn-exp").addEventListener("click", () => exportSingleProject(p.id, false));
+    card.querySelector(".btn-inspect").addEventListener("click", () => openProjectModal(p));
+    projGrid.appendChild(card);
+  });
+
+  renderCratesFilter();
+}
+
+function renderCratesFilter() {
+  const q = document.getElementById("crate-search").value.trim().toLowerCase();
+  const grid = document.getElementById("crates-grid");
+  grid.innerHTML = "";
+  STATE.crates.forEach(c => {
+    if (q) {
+      const hay = `${c.name} ${c.category} ${c.tagline} ${c.why_use_it}`.toLowerCase();
+      if (!hay.includes(q)) return;
+    }
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:1.08rem; color:var(--accent);">${escapeHtml(c.name)}</strong>
+        <span class="card-tag">${escapeHtml(c.category)}</span>
+      </div>
+      <div style="font-size:0.86rem; font-weight:600;">${escapeHtml(c.tagline)}</div>
+      <div class="cmd-box">
+        <span>$ ${escapeHtml(c.cargo_add_cmd)}</span>
+        <button class="icon-btn btn-copy-cmd" style="padding:2px 7px; font-size:0.72rem;">Copiar</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-muted);">${escapeHtml(c.why_use_it)}</p>
+      <pre style="background:#0b0f14; color:#e6edf3; padding:10px; border-radius:8px; font-size:0.78rem; overflow-x:auto;"><code>${escapeHtml(c.example_code)}</code></pre>
+    `;
+    card.querySelector(".btn-copy-cmd").addEventListener("click", (ev) => {
+      navigator.clipboard && navigator.clipboard.writeText(c.cargo_add_cmd);
+      ev.target.textContent = "Copiado!";
+      setTimeout(() => { ev.target.textContent = "Copiar"; }, 1400);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function renderFaq() {
+  const q = document.getElementById("faq-search").value.trim().toLowerCase();
+  const list = document.getElementById("faq-list");
+  list.innerHTML = "";
+  STATE.faq.forEach(item => {
+    if (q) {
+      const hay = `${item.category} ${item.error_code} ${item.question} ${item.answer_html}`.toLowerCase();
+      if (!hay.includes(q)) return;
+    }
+    const card = document.createElement("div");
+    card.className = "faq-card rich-content";
+    const errBadge = item.error_code
+      ? `<span class="badge-level" style="margin-right:8px;">Erro ${escapeHtml(item.error_code)}</span>`
+      : "";
+    let examplesHtml = "";
+    if (item.bad_example || item.good_example) {
+      examplesHtml = `<div class="compare-grid">
+        ${item.bad_example ? `<div><strong style="color:var(--red); font-size:0.82rem;">❌ Código que Causa Problema:</strong><pre><code>${escapeHtml(item.bad_example)}</code></pre></div>` : ""}
+        ${item.good_example ? `<div><strong style="color:var(--green); font-size:0.82rem;">✅ Código Correto e Idiomático:</strong><pre><code>${escapeHtml(item.good_example)}</code></pre></div>` : ""}
+      </div>`;
+    }
+    card.innerHTML = `
+      <div style="margin-bottom:8px;">
+        ${errBadge}
+        <span class="card-tag" style="display:inline-block;">${escapeHtml(item.category)}</span>
+      </div>
+      <h3 style="margin-top:4px;">❓ ${escapeHtml(item.question)}</h3>
+      <div>${item.answer_html}</div>
+      ${examplesHtml}
+    `;
+    list.appendChild(card);
+  });
+}
+
+function switchMainView(viewName) {
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === viewName);
+  });
+  document.querySelectorAll(".view-container").forEach(v => {
+    v.classList.toggle("active", v.id === `view-${viewName}`);
+  });
+}
+
+async function initApp() {
+  // Configura navegação superior
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchMainView(btn.dataset.view));
+  });
+
+  document.getElementById("btn-toggle-sidebar").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("collapsed");
+  });
+
+  document.getElementById("btn-theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    document.getElementById("btn-theme").textContent = next === "dark" ? "☀️" : "🌙";
+  });
+
+  // Subtabs da aula
+  document.querySelectorAll(".subtab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      STATE.currentSubtab = btn.dataset.subtab;
+      renderLessonSubtab();
+    });
+  });
+
+  // Filtros da sidebar
+  document.getElementById("lesson-search").addEventListener("input", renderSidebar);
+  document.querySelectorAll(".filter-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      STATE.lessonFilter = chip.dataset.filter;
+      document.querySelectorAll(".filter-chip").forEach(c => c.classList.toggle("active", c === chip));
+      renderSidebar();
+    });
+  });
+
+  // Navegação anterior/próxima
+  document.getElementById("btn-prev-lesson").addEventListener("click", () => selectLesson(STATE.currentLessonIndex - 1));
+  document.getElementById("btn-next-lesson").addEventListener("click", () => selectLesson(STATE.currentLessonIndex + 1));
+
+  // Editor principal da aula
+  const editor = document.getElementById("code-editor");
+  const gutter = document.getElementById("editor-lines");
+  attachCodeEditorBehavior(editor, gutter, runCurrentLessonCode, verifyCurrentLessonCode);
+
+  let draftTimer = null;
+  editor.addEventListener("input", () => {
+    const lesson = STATE.lessons[STATE.currentLessonIndex];
+    if (!lesson) return;
+    if (!STATE.progress.drafts) STATE.progress.drafts = {};
+    STATE.progress.drafts[lesson.id] = editor.value;
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveProgress, 900);
+  });
+
+  document.getElementById("btn-run-code").addEventListener("click", runCurrentLessonCode);
+  document.getElementById("btn-verify-code").addEventListener("click", verifyCurrentLessonCode);
+
+  document.getElementById("btn-hint").addEventListener("click", () => {
+    const lesson = STATE.lessons[STATE.currentLessonIndex];
+    if (!lesson || !lesson.hints || lesson.hints.length === 0) return;
+    if (STATE.hintStep < lesson.hints.length) {
+      STATE.hintStep++;
+    }
+    document.getElementById("btn-hint").textContent = `💡 Dica (${STATE.hintStep}/${lesson.hints.length})`;
+    const out = document.getElementById("console-output");
+    let html = "";
+    for (let i = 0; i < STATE.hintStep; i++) {
+      html += `<div class="hint-drawer"><strong>💡 Dica ${i + 1}:</strong> ${escapeHtml(lesson.hints[i])}</div>`;
+    }
+    out.innerHTML = html;
+  });
+
+  document.getElementById("btn-solution").addEventListener("click", () => {
+    const lesson = STATE.lessons[STATE.currentLessonIndex];
+    if (!lesson) return;
+    const out = document.getElementById("console-output");
+    out.innerHTML = `
+      <div class="hint-drawer">
+        <strong>👁 Solução Oficial Comentada:</strong><br/>
+        ${escapeHtml(lesson.solution_explanation)}
+        <div style="margin-top:8px;">
+          <button class="btn btn-verify" id="btn-load-sol" style="font-size:0.76rem; padding:4px 10px;">📋 Carregar Solução no Editor</button>
+        </div>
+      </div>
+      <pre style="color:#7ee787;">${escapeHtml(lesson.solution_code)}</pre>
+    `;
+    document.getElementById("btn-load-sol").addEventListener("click", () => {
+      editor.value = lesson.solution_code;
+      editor.dispatchEvent(new Event("input"));
+    });
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    const lesson = STATE.lessons[STATE.currentLessonIndex];
+    if (!lesson) return;
+    editor.value = lesson.starter_code;
+    if (STATE.progress.drafts) delete STATE.progress.drafts[lesson.id];
+    updateLineNumbers(editor, gutter);
+    saveProgress();
+  });
+
+  // Crates & Projetos
+  document.getElementById("crate-search").addEventListener("input", renderCratesFilter);
+  document.getElementById("btn-export-all").addEventListener("click", async () => {
+    const resp = await fetch("/api/export-all-projects", { method: "POST" });
+    const data = await resp.json();
+    if (data.ok) {
+      const banner = document.getElementById("export-feedback-banner");
+      banner.style.display = "block";
+      banner.innerHTML = `<strong>🎉 Todos os ${data.count} projetos Cargo foram gerados com sucesso!</strong><br/>Eles estão na pasta <code>${escapeHtml(STATE.workspaceDir)}/projetos_praticos/</code> prontos para você abrir e rodar com <code>cargo run</code>!`;
+    }
+  });
+
+  document.getElementById("btn-close-modal").addEventListener("click", () => {
+    document.getElementById("project-modal").classList.remove("open");
+  });
+  document.getElementById("project-modal").addEventListener("click", (e) => {
+    if (e.target.id === "project-modal") e.target.classList.remove("open");
+  });
+
+  // FAQ
+  document.getElementById("faq-search").addEventListener("input", renderFaq);
+
+  // Playground
+  const pgEditor = document.getElementById("pg-editor");
+  const pgGutter = document.getElementById("pg-lines");
+  pgEditor.value = PG_SNIPPETS.hello;
+  updateLineNumbers(pgEditor, pgGutter);
+
+  const runPg = async () => {
+    const btn = document.getElementById("btn-pg-run");
+    const out = document.getElementById("pg-console");
+    btn.disabled = true;
+    out.textContent = "⏳ Compilando e executando...";
+    try {
+      const resp = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: pgEditor.value })
+      });
+      const data = await resp.json();
+      document.getElementById("pg-timing").textContent =
+        data.simulated ? "Simulador Portátil" : `${data.duration_ms} ms`;
+      renderExecutionOutput(out, data, false, null);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  attachCodeEditorBehavior(pgEditor, pgGutter, runPg, null);
+  document.getElementById("btn-pg-run").addEventListener("click", runPg);
+  document.getElementById("pg-template-select").addEventListener("change", (e) => {
+    const key = e.target.value;
+    if (PG_SNIPPETS[key]) {
+      pgEditor.value = PG_SNIPPETS[key];
+      updateLineNumbers(pgEditor, pgGutter);
+    }
+  });
+
+  // Carrega Bootstrap da API
+  const resp = await fetch("/api/bootstrap");
+  const boot = await resp.json();
+  STATE.lessons = boot.lessons || [];
+  STATE.crates = boot.crates || [];
+  STATE.projects = boot.projects || [];
+  STATE.faq = boot.faq || [];
+  STATE.toolchain = boot.toolchain;
+  STATE.workspaceDir = boot.workspace_dir || "";
+  if (boot.progress) {
+    STATE.progress.completed = boot.progress.completed || [];
+    STATE.progress.quizzes = boot.progress.quizzes || {};
+    STATE.progress.drafts = boot.progress.drafts || {};
+  }
+
+  const compBadge = document.getElementById("compiler-badge");
+  if (STATE.toolchain && STATE.toolchain.has_rustc) {
+    compBadge.className = "pill compiler-ok";
+    compBadge.textContent = "🟢 Compilador Rust Ativo";
+    compBadge.title = `${STATE.toolchain.rustc_version} | ${STATE.toolchain.cargo_version}`;
+  } else {
+    compBadge.className = "pill compiler-sim";
+    compBadge.textContent = "🟡 Simulador Portátil";
+    compBadge.title = "rustc não instalado neste PC — Modo Simulador Portátil ativo!";
+  }
+
+  updateTopStats();
+  renderCratesAndProjects();
+  renderFaq();
+
+  // Abre na primeira aula ainda não concluída (ou na Aula 01)
+  let firstPending = STATE.lessons.findIndex(l => !STATE.progress.completed.includes(l.id));
+  if (firstPending < 0) firstPending = 0;
+  selectLesson(firstPending);
+}
+
+initApp();
+</script>
+</body>
+</html>

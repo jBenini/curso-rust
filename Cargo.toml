@@ -1,0 +1,13 @@
+[package]
+name = "curso-rust"
+version = "1.0.0"
+edition = "2021"
+authors = ["Academia Rust Portátil"]
+description = "Curso interativo completo de Rust — Do Zero Absoluto à Maestria (100% Portável, Zero Dependências Externas)"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "unwind"

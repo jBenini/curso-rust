@@ -1,5 +1,9 @@
+# Artefatos de compilação e binários específicos da máquina local
 /target/
- projetos_praticos/*/target/
+projetos_praticos/*/target/
+/curso-rust
+/curso-rust.exe
+
+# Dados locais e progresso pessoal do aluno
 progresso_academia_rust.json
 exercicios_terminal/
-/curso-rust

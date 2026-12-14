@@ -4,23 +4,31 @@ Um curso completo, interativo e **100% portável** de programação em **Rust** 
 
 ---
 
-## 🚀 Como Usar (Zero Instalação!)
+## 🚀 Instalação e Como Usar
 
-Basta executar o binário portável `curso-rust` diretamente:
+Este projeto utiliza **zero dependências externas** (apenas a biblioteca padrão `std` do Rust). Para evitar incompatibilidades de CPU (como `Instrução ilegal / core dumped` por diferenças de AVX-512) ou versões diferentes de `glibc`, basta rodar o **instalador nativo** incluso no repositório — ele detecta seu processador, compila o binário otimizado especificamente para a sua máquina em poucos segundos, valida o executável e limpa os arquivos temporários.
 
+### Linux / macOS
 ```bash
-cd ~/curso_rust
+git clone https://github.com/jBenini/curso-rust.git
+cd curso-rust
+./install.sh
 ./curso-rust
 ```
+> Se o Rust (`cargo`/`rustc`) ainda não estiver instalado, o próprio `./install.sh` oferece instalá-lo automaticamente via `rustup`. Você também pode usar `./install.sh --run` para compilar e abrir o curso em um único comando.
 
-O programa iniciará instantaneamente um estúdio interativo local (`http://127.0.0.1:7878`) e abrirá seu navegador automaticamente — funcionando **100% offline**, sem precisar instalar nada.
+### Windows (PowerShell)
+```powershell
+git clone https://github.com/jBenini/curso-rust.git
+cd curso-rust
+.\install.ps1
+.\curso-rust.exe
+```
+> Caso ainda não tenha o Rust no Windows, instale pelo [rustup.rs](https://rustup.rs) (ou `winget install Rustlang.Rustup`) antes de rodar `.\install.ps1` (ou `.\install.ps1 -Run` para já abrir o curso).
 
-### Portabilidade Total (Leve no Pen Drive!)
-O arquivo executável `curso-rust` foi compilado de forma **100% estática (`static-pie`) e autossuficiente**:
-- **Todas as 38 aulas, interface gráfica web, quizzes, dicas, FAQ, catálogo de crates e geradores de projetos estão embutidos dentro do único arquivo `curso-rust`.**
-- Você pode copiar **apenas o arquivo `curso-rust`** para um pen drive e rodá-lo em qualquer computador Linux `x86_64` (Ubuntu, Debian, Fedora, Mint, Arch, Alpine, Pop!_OS, WSL etc.) sem depender de bibliotecas externas.
-- Seu progresso (`progresso_academia_rust.json`) é salvo automaticamente na mesma pasta onde o binário estiver.
-- Se o PC possuir o `rustc` instalado, o estúdio compila e roda seus códigos e testes unitários nativamente; se o PC ainda **não** tiver o Rust instalado, o **Simulador Portátil** entra em ação automaticamente para você estudar sem bloqueios!
+O programa iniciará um estúdio interativo local (`http://127.0.0.1:7878`) e abrirá seu navegador automaticamente — funcionando **100% offline**.
+
+> **Nota sobre seu progresso:** todas as 38 aulas, interface web, quizzes, dicas, FAQ, catálogo de crates e geradores de projetos ficam embutidos no executável `curso-rust`. O progresso (`progresso_academia_rust.json`) e os projetos gerados (`projetos_praticos/`) são salvos automaticamente na mesma pasta onde o binário é executado.
 
 ---
 
@@ -51,10 +59,16 @@ O arquivo executável `curso-rust` foi compilado de forma **100% estática (`sta
 
 ---
 
-## 💻 Compilando em Windows ou macOS (Opcional)
+## 💾 Gerando um Binário Portável para Pen Drive (Opcional — Linux `x86_64`)
 
-Como o código-fonte deste projeto utiliza **zero dependências externas** (apenas a biblioteca padrão `std` do Rust), você também pode gerar um `.exe` nativo no Windows ou binário no macOS copiando esta pasta e rodando apenas:
+Se você quiser levar apenas o executável único em um pen drive para rodar em outros PCs Linux `x86_64` (mesmo sem Rust instalado — nesse caso, o **Simulador Portátil** entra em ação automaticamente), **não** use o binário padrão compilado com a `glibc` da sua distro ou otimizado para a sua CPU (como CPUs com AVX-512 / distros `x86-64-v4`).
+
+Em vez disso, compile de forma estática com `musl` forçando a arquitetura base `x86-64`:
 
 ```bash
-cargo build --release
+rustup target add x86_64-unknown-linux-musl
+RUSTFLAGS="-C target-cpu=x86-64" cargo build --release --target x86_64-unknown-linux-musl
+cp target/x86_64-unknown-linux-musl/release/curso-rust ./curso-rust
 ```
+
+> **Dica para repositórios Git:** evite versionar o binário compilado (`curso-rust` / `curso-rust.exe`) e a pasta `target/` no Git para não distribuir executáveis presos a uma CPU ou sistema específico.
